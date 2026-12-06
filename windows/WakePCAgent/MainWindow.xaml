@@ -1,0 +1,120 @@
+<Window x:Class="WakePCAgent.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="OpenWakePC Agent"
+        Width="780" Height="590"
+        Background="#0C1017"
+        Foreground="#F4F7FB"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#1B2433" />
+            <Setter Property="Foreground" Value="#F4F7FB" />
+            <Setter Property="BorderBrush" Value="#2A364B" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12,7" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#0F1520" />
+            <Setter Property="Foreground" Value="#F4F7FB" />
+            <Setter Property="BorderBrush" Value="#253045" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CaretBrush" Value="#10B981" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="284" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left Hardware Deck: Identity & Pairing QR -->
+        <Border Grid.Column="0" Background="#141B26" BorderBrush="#232E42" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,0,16,0">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                    <Border Width="10" Height="10" CornerRadius="5" Background="#10B981" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Text="OpenWakePC Agent" FontSize="17" FontWeight="SemiBold" />
+                </StackPanel>
+                <TextBlock x:Name="StatusBadge" Text="Starting..." Foreground="#10B981" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Margin="0,2,0,14" />
+
+                <Border Background="#FFFFFF" BorderBrush="#10B981" BorderThickness="1.5" CornerRadius="12" Padding="10" HorizontalAlignment="Center">
+                    <Image x:Name="QrImage" Width="196" Height="196" Stretch="Uniform" />
+                </Border>
+                <TextBlock Text="Scan with OpenWakePC iOS App (v2)" HorizontalAlignment="Center" Foreground="#94A3B8" FontSize="11.5" Margin="0,10,0,12" />
+
+                <Border Background="#0F1520" BorderBrush="#1F293B" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock x:Name="NetworkSummary" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                        <TextBlock x:Name="RelayStatusText" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="#22D3EE" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Button Content="Fix Firewall (TCP 9876 / UDP 9)" Click="OnFixFirewall" Margin="0,0,0,8" />
+                <Button Content="Enable Launch at Login" Click="OnEnableAutostart" />
+
+                <TextBlock FontSize="11" Foreground="#64748B" Margin="0,14,0,0" TextWrapping="Wrap">
+                    <Run Text="OpenWakePC v2.0 • © 2026 razmochaev" />
+                    <LineBreak />
+                    <Hyperlink NavigateUri="https://razmochaev.com" RequestNavigate="OnOpenLink" Foreground="#22D3EE">razmochaev.com</Hyperlink>
+                    <Run Text=" • " />
+                    <Hyperlink NavigateUri="https://github.com/razmochaev/OpenWakePC" RequestNavigate="OnOpenLink" Foreground="#22D3EE">GitHub</Hyperlink>
+                </TextBlock>
+            </StackPanel>
+        </Border>
+
+        <!-- Right Control Rack: Server, Self-Hosted E2EE Relay & Actions -->
+        <Border Grid.Column="1" Background="#141B26" BorderBrush="#232E42" BorderThickness="1" CornerRadius="14" Padding="14">
+            <TabControl Background="Transparent" BorderThickness="0" Foreground="#F4F7FB">
+                <TabItem Header="Server &amp; Self-Hosted Relay">
+                    <StackPanel Margin="10,14,10,10">
+                        <TextBlock Text="HTTP API PORT (DEFAULT 9876)" Foreground="#64748B" FontSize="11" FontWeight="SemiBold" />
+                        <TextBox x:Name="PortBox" Margin="0,5,0,14" />
+
+                        <TextBlock Text="ACCESS SECRET (BEARER / E2EE KEY)" Foreground="#64748B" FontSize="11" FontWeight="SemiBold" />
+                        <DockPanel Margin="0,5,0,14">
+                            <Button DockPanel.Dock="Right" Content="Regenerate" Click="OnRegenerateToken" Margin="8,0,0,0" />
+                            <TextBox x:Name="TokenBox" />
+                        </DockPanel>
+
+                        <TextBlock Text="SELF-HOSTED E2EE RELAY URL (OPTIONAL)" Foreground="#64748B" FontSize="11" FontWeight="SemiBold" />
+                        <TextBox x:Name="RelayUrlBox" Margin="0,5,0,14" />
+
+                        <TextBlock Text="DISCOVERY URL (.../v2/discovery.json, OPTIONAL)" Foreground="#64748B" FontSize="11" FontWeight="SemiBold" />
+                        <TextBox x:Name="RelayDiscoveryBox" Margin="0,5,0,18" />
+
+                        <Button Content="Save &amp; Restart Services" Click="OnSaveSettings" Background="#10B981" Foreground="#061410" FontWeight="SemiBold" BorderBrush="#10B981" HorizontalAlignment="Left" Padding="16,9" />
+                    </StackPanel>
+                </TabItem>
+
+                <TabItem Header="Quick Actions">
+                    <DockPanel Margin="10,14,10,10">
+                        <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="90" />
+                                    <ColumnDefinition Width="1.5*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="CmdNameBox" Grid.Column="0" Margin="0,0,6,0" ToolTip="Button Name" />
+                                <ComboBox x:Name="CmdKindBox" Grid.Column="1" Margin="0,0,6,0" SelectedIndex="0">
+                                    <ComboBoxItem Content="App" />
+                                    <ComboBoxItem Content="Url" />
+                                    <ComboBoxItem Content="Shell" />
+                                </ComboBox>
+                                <TextBox x:Name="CmdTargetBox" Grid.Column="2" Margin="0,0,6,0" ToolTip="Path, URL or command" />
+                                <Button Grid.Column="3" Content="Add" Click="OnAddCommand" Background="#10B981" Foreground="#061410" FontWeight="SemiBold" BorderBrush="#10B981" />
+                            </Grid>
+                        </StackPanel>
+                        <ListBox x:Name="CommandsList" Background="#0F1520" BorderBrush="#253045" Foreground="#F4F7FB" FontFamily="Cascadia Mono, Consolas" FontSize="12" />
+                    </DockPanel>
+                </TabItem>
+            </TabControl>
+        </Border>
+    </Grid>
+</Window>
