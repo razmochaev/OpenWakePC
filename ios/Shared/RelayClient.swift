@@ -18,8 +18,12 @@ public actor RelayClient {
     }
 
     public func resolveBaseURL() async throws -> String {
+        guard storage.useCustomRelay else {
+            throw NetworkError.relayNotConfigured
+        }
+
         let custom = storage.customRelayURL
-        if storage.useCustomRelay && !custom.isEmpty {
+        if !custom.isEmpty {
             return custom
         }
 

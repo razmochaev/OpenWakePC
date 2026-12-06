@@ -131,7 +131,7 @@ public final class SharedStorage: @unchecked Sendable {
     }
 
     public var hasConfiguredRelay: Bool {
-        (useCustomRelay && !customRelayURL.isEmpty) || !relayDiscoveryURL.isEmpty
+        useCustomRelay && (!customRelayURL.isEmpty || !relayDiscoveryURL.isEmpty)
     }
 
     public func cachedDiscoveredRelayURL() -> (url: String, timestamp: TimeInterval)? {
